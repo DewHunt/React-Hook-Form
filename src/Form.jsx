@@ -19,7 +19,7 @@ function Form() {
         <label htmlFor="name">Name:</label>
         <br />
         <input type="text" id="name" {...register("name", { required: "Name is required" })} />
-        {errors.name && <p>{errors.name.message}</p>}
+        {errors.name && <p className="error">{errors.name.message}</p>}
         <br />
         <br />
         <label htmlFor="email">Email:</label>
@@ -29,16 +29,28 @@ function Form() {
           id="email"
           {...register("email", {
             required: "Email is required",
-            pattern: { value: /^[^@]+@[^@]+\.[^@ .]{2,}$/, message: "Please enter a valid email address" },
+            pattern: {
+              value: /^[^@]+@[^@]+\.[^@ .]{2,}$/,
+              message: "Please enter a valid email address",
+            },
           })}
         />
-        {errors.email && <p>{errors.email.message}</p>}
+        {errors.email && <p className="error">{errors.email.message}</p>}
         <br />
         <br />
         <label htmlFor="age">Age:</label>
         <br />
-        <input type="text" id="age" {...register("age", { required: "Age is required" })} />
-        {errors.age && <p>{errors.age.message}</p>}
+        <input
+          type="number"
+          id="age"
+          {...register("age", {
+            required: "Age is required",
+            valueAsNumber: true,
+            min: { value: 18, message: "Age must be at least 18" },
+            max: { value: 25, message: "Age must be at most 25" },
+          })}
+        />
+        {errors.age && <p className="error">{errors.age.message}</p>}
         <br />
         <br />
         <button type="submit">Submit</button>
