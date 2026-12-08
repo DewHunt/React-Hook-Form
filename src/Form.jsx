@@ -1,8 +1,9 @@
 import { DevTool } from "@hookform/devtools";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
 
 function Form() {
-  const { register, handleSubmit, control, formState, getValues, setValue } = useForm({
+  const { register, handleSubmit, control, formState, getValues, setValue, reset, trigger } = useForm({
     defaultValues: {
       name: "",
       email: "",
@@ -11,6 +12,7 @@ function Form() {
       phoneNumbers: ["", ""],
       dob: new Date().toISOString().split("T")[0],
     },
+    mode: "onBlur",
   });
 
   // const {
@@ -30,13 +32,18 @@ function Form() {
   //   },
   // });
 
-  const { errors, dirtyFields, touchedFields } = formState;
+  const { errors, dirtyFields, touchedFields, isValid, isSubmitting, isSubmitted, isSubmitSuccessful, submitCount } = formState;
 
-  console.log({ dirtyFields, touchedFields });
+  // console.log({ dirtyFields, touchedFields });
+  console.log({ isSubmitting, isSubmitted, isSubmitSuccessful, submitCount });
 
   const onSubmit = (data) => {
     console.log("data: ", data);
   };
+
+  useEffect(() => {
+    if (isSubmitSuccessful) reset();
+  }, [isSubmitSuccessful, reset]);
 
   // const watchName = useWatch({ control });
 
@@ -49,9 +56,13 @@ function Form() {
     setValue("name", "John Doe", { shouldValidate: true, shouldDirty: true, shouldTouch: true });
   };
 
+  const onError = (errors) => {
+    console.log("errors: ", errors);
+  };
+
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit, onError)}>
         {/* Name */}
         <label htmlFor="name">Name:</label>
         <br />
@@ -66,7 +77,7 @@ function Form() {
           type="text"
           id="email"
           {...register("email", {
-            disabled: useWatch({ control, name: "name" }) === "",
+            // disabled: useWatch({ control, name: "name" }) === "",
             required: "Email is required",
             pattern: {
               value: /^[^@]+@[^@]+\.[^@ .]{2,}$/,
@@ -78,6 +89,12 @@ function Form() {
               },
               notBlacklistedDomain: (value) => {
                 return !value.endsWith("@blacklisted.com") || "This domain is not allowed";
+              },
+              availableEmail: async (value) => {
+                console.log(`https://jsonplaceholder.typicode.com/users?email=${value}`);
+                const response = await fetch(`https://jsonplaceholder.typicode.com/users?email=${value}`);
+                const data = await response.json();
+                return data.length === 0 || "Email already exists";
               },
             },
           })}
@@ -133,11 +150,7 @@ function Form() {
         <label htmlFor="skills">Skills</label>
         <br />
         <label htmlFor="skills">
-          <input
-            type="checkbox"
-            value="react"
-            {...register("skills", { required: "At least one skill is required" })}
-          />
+          <input type="checkbox" value="react" {...register("skills", { required: "At least one skill is required" })} />
           React
         </label>
         <input type="checkbox" value="react native" {...register("skills")} />
@@ -173,12 +186,25 @@ function Form() {
         <input type="text" id="secondary-phone-number" {...register("phoneNumbers.1")} />
         <br />
         <br />
+        {/* <button type="submit" disabled={!isValid}>
+          Submit
+        </button> */}
         <button type="submit">Submit</button>
+        &emsp;
         <button type="button" onClick={getFormValues}>
           Get Values
         </button>
+        &emsp;
         <button type="button" onClick={setFromValue}>
           Set Value
+        </button>
+        &emsp;
+        <button type="button" onClick={() => reset({ name: "Dew Hunt", email: "dew.fog1553@gmail.com" })}>
+          Reset
+        </button>
+        &emsp;
+        <button type="button" onClick={() => trigger()}>
+          validated
         </button>
       </form>
       <DevTool control={control} placement="bottom-right" />
